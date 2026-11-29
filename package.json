@@ -5,7 +5,9 @@
   "main": "generator/generate.html",
   "devDependencies": {
     "fs-extra": "^11.3.2",
+    "http-server": "^14.1.1",
     "mv": "^2.1.1",
+    "playwright": "^1.65.1",
     "promise-streams": "^2.1.1",
     "request": "^2.88.2",
     "request-promise-native": "^1.0.9",
@@ -14,6 +16,8 @@
   },
   "scripts": {
     "start": "npx http-server ./generator",
+    "serve": "http-server ./generator",
+    "pdf": "node tools/render.mjs",
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "node resources/tools/update-icons.js && node resources/tools/update-fonts.js"
   },

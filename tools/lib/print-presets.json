@@ -1,0 +1,30 @@
+{
+  "letter-poker-3x3": {
+    "page_size": "8.5in,11in",
+    "page_width": "8.5in",
+    "page_height": "11in",
+    "card_size": "2.5in,3.5in",
+    "card_width": "2.5in",
+    "card_height": "3.5in",
+    "page_rows": "3",
+    "page_columns": "3",
+    "back_bleed_width": "0mm",
+    "back_bleed_height": "0mm",
+    "crop_marks": true,
+    "card_arrangement": "doublesided"
+  },
+  "letter-poker-3x3-bleed": {
+    "page_size": "8.5in,11in",
+    "page_width": "8.5in",
+    "page_height": "11in",
+    "card_size": "2.5in,3.5in",
+    "card_width": "2.5in",
+    "card_height": "3.5in",
+    "page_rows": "3",
+    "page_columns": "3",
+    "back_bleed_width": "2mm",
+    "back_bleed_height": "2mm",
+    "crop_marks": true,
+    "card_arrangement": "doublesided"
+  }
+}

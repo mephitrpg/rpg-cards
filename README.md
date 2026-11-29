@@ -49,6 +49,19 @@ To deply the generator into a website:
 
 - Deploy the content of the `./generator` folder to your server (i.e. using an FTP client)
 
+Generating a PDF
+================
+
+From the repository root, install the dependencies and Chromium, then pass an editor-saved deck JSON file to `pdf`.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run pdf -- tools/fixtures/sample-deck.json
+```
+
+The example writes `dist/pdf/sample-deck.pdf`. The default preset lays out poker-size cards on US Letter with crop marks and alternating front and back pages. Print double-sided PDFs at actual size and flip on the long edge. Use `--arrangement front_only` for fronts only. Run `npm run build` before rendering decks that use icons.
+
 Support
 =======
 

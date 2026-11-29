@@ -7,4 +7,5 @@
 /temp.zip
 /temp/
 /.vscode/
+dist/
 .DS_Store

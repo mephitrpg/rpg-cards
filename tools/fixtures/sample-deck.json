@@ -1,0 +1,146 @@
+[
+  {
+    "count": 1,
+    "color_front": "Maroon",
+    "title": "Burning Hands",
+    "icon_back": "robe",
+    "contents": [
+      "subtitle | 1st level evocation",
+      "rule",
+      "property | Casting time | 1 action",
+      "property | Range | Self (15ft cone)",
+      "property | Components | V,S",
+      "rule",
+      "fill | 2",
+      "text | Each creature in a 15-foot cone must make a Dexterity saving throw. A creature takes <b>3d6 fire damage</b> on a failed save, or half as much damage on a successful one.",
+      "text | The fire ignites any flammable objects in the area that aren't being worn or carried.",
+      "fill | 3",
+      "section | At higher levels",
+      "text | +1d6 damage for each slot above 1st"
+    ],
+    "tags": [
+      "spell",
+      "mage",
+      "dnd"
+    ],
+    "icon_back_container": "rounded-square",
+    "color_back": "",
+    "title_color": "",
+    "title_display": "",
+    "card_type": "",
+    "icon_front_color": ""
+  },
+  {
+    "count": 1,
+    "color_front": "Indigo",
+    "title": "Cunning Action",
+    "icon_back": "cloak-dagger",
+    "contents": [
+      "subtitle | Rogue feature",
+      "rule",
+      "fill | 2",
+      "text | You can take a <b>bonus action on each of your turns</b> in combat. This action can be used only to take the <b>Dash, Disengage, or Hide</b> action.",
+      "fill | 2",
+      "section | Fast hands (Thief 3rd)",
+      "text | You can also use the bonus action to make a Dexterity (<b>Sleight of Hand</b>) check, use your thieves' tools to <b>disarm a trap</b> or <b>open a lock</b>, or take the <b>Use an Object</b> action."
+    ],
+    "tags": [
+      "feature",
+      "rogue",
+      "dnd"
+    ],
+    "icon_back_container": "rounded-square",
+    "color_back": "",
+    "title_color": "",
+    "icon_front_color": "",
+    "card_type": "",
+    "title_size": ""
+  },
+  {
+    "count": 1,
+    "color_front": "dimgray",
+    "title": "Full Plate",
+    "contents": [
+      "subtitle | Heavy armor (1500gp)",
+      "rule",
+      "property | AC | 18",
+      "property | Strength required | 15",
+      "property | Stealth | Disadvantage",
+      "rule",
+      "fill | 2",
+      "description | Heavy | Unless you have the required strength, your speed is reduced by 10 feet.",
+      "description | Stealth | You have disadvantage on Dexterity (Stealth) checks.",
+      "fill | 3"
+    ],
+    "tags": [
+      "item",
+      "armor",
+      "dnd"
+    ],
+    "icon_back_container": "rounded-square",
+    "color_back": "",
+    "icon_back": "swords-emblem",
+    "title_color": "",
+    "icon_front_color": ""
+  },
+  {
+    "count": 2,
+    "color_front": "DarkBlue",
+    "title": "Potion of Healing",
+    "contents": [
+      "subtitle | Potion (50gp)",
+      "rule",
+      "property | Use time | 1 action",
+      "property | Hit points restored | 2d4+2",
+      "rule",
+      "fill | 2",
+      "text | When you drink this potion, you regain 2d4+2 hitpoints.",
+      "text | Drinking or administering a potion takes 1 action.",
+      "fill | 3"
+    ],
+    "tags": [
+      "item",
+      "consumable"
+    ],
+    "icon_back_container": "rounded-square",
+    "color_back": "",
+    "icon_back": "crystal-ball",
+    "title_color": "",
+    "icon_front_color": ""
+  },
+  {
+    "count": 1,
+    "color_front": "Purple",
+    "title": "Unspeakable Vessel",
+    "contents": [
+      "subtitle | Large aberration",
+      "rule",
+      "property | Armor class | 17 (natural armor)",
+      "property | Hit points | 157 (15d10 + 75)",
+      "rule",
+      "dndstats | 20 | 12 | 20 | 18 | 16 | 6",
+      "rule",
+      "property | Saving Throws | Con +10, Wis +8",
+      "property | Skills | Perception +8",
+      "property | Damage Resistances | psychic",
+      "property | Condition Immunities | charmed, frightened",
+      "property | Senses | truesight 120 ft., passive Perception 18",
+      "property | Languages | understands all languages but can't speak, telepathy 120 ft.",
+      "property | Challenge | 10 (5,900 XP)",
+      "rule",
+      "section | Actions",
+      "description | Tentacle Slam | Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 18 (3d8 + 5) bludgeoning damage, and the target is grappled (escape DC 15).",
+      "description | Maddening Gaze | The vessel targets one creature it can see within 60 feet. The target must succeed on a DC 16 Wisdom saving throw or be affected by the 'confusion' spell for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    ],
+    "tags": [
+      "creature",
+      "aberration",
+      "cosmic-horror"
+    ],
+    "icon_back_container": "rounded-square",
+    "color_back": "Black",
+    "icon_back": "monster-grasp",
+    "title_color": "",
+    "icon_front_color": ""
+  }
+]
