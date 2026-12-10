@@ -5,7 +5,6 @@
   "main": "generator/generate.html",
   "devDependencies": {
     "fs-extra": "^11.3.2",
-    "mv": "^2.1.1",
     "promise-streams": "^2.1.1",
     "walk": "^2.3.15",
     "yauzl": "^3.2.1"
