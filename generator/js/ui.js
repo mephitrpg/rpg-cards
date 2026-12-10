@@ -131,11 +131,11 @@ function ui_generate() {
     var outputOptions = { ...card_options };
 
     // Generate output HTML
-    var { style, html, pages } = card_pages_generate_html(card_data, outputOptions);
+    var { style, html, pages, options: generatedOptions } = card_pages_generate_html(card_data, outputOptions);
 
     // Open a new window for the output
     // Use a separate window to avoid CSS conflicts
-    var tab = window.open("output.html", 'rpg-cards-output');
+    var tab = window.open("output.html?v=gutter-fold-8", 'rpg-cards-output');
 
     if (!tab || tab.closed || typeof tab.closed === 'undefined') {
         alert(`It looks like your browser blocked the popup window. Please allow popups for this site to continue.`);
@@ -149,7 +149,7 @@ function ui_generate() {
         // fallback only applies when the app is opened directly from disk; the
         // receiver still verifies that this window is its opener.
         const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
-        tab.postMessage({ style, html, pages, options: outputOptions }, targetOrigin);
+        tab.postMessage({ style, html, pages, options: generatedOptions }, targetOrigin);
     }, 500);
 }
 
@@ -1337,6 +1337,11 @@ function legacy_card_options(data = {}) {
         ...default_card_options(),
         ...data
     };
+    if (!isNil(data.card_spacing)) {
+        newData.card_spacing_horizontal = data.card_spacing_horizontal ?? data.card_spacing;
+        newData.card_spacing_vertical = data.card_spacing_vertical ?? data.card_spacing;
+        delete newData.card_spacing;
+    }
     if (!isNil(newData.page_zoom)) {
         newData.page_zoom_width = newData.page_zoom;
         newData.page_zoom_height = newData.page_zoom;
@@ -1580,6 +1585,10 @@ $(document).ready(function () {
     $("#grid-rotate").click($event => {
         $event.preventDefault();
         swapInputValues('page-rows', 'page-columns');
+    });
+    $("#card-spacing-rotate").click($event => {
+        $event.preventDefault();
+        swapInputValues('card-spacing-horizontal', 'card-spacing-vertical');
     });
     $("#back-bleed-rotate").click($event => {
         $event.preventDefault();

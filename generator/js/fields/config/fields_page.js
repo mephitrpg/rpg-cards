@@ -64,8 +64,12 @@ UI_FIELDS_CONFIGURATION_PREPARE.set('page', () => [
         property: 'card_options.crop_marks'
     },
     {
-        id: 'card-spacing',
-        property: 'card_options.card_spacing'
+        id: 'card-spacing-horizontal',
+        property: 'card_options.card_spacing_horizontal'
+    },
+    {
+        id: 'card-spacing-vertical',
+        property: 'card_options.card_spacing_vertical'
     },
     {
         id: 'page-columns',
@@ -88,6 +92,7 @@ UI_FIELDS_CONFIGURATION_PREPARE.set('page', () => [
     {
         id: 'page-zoom-width',
         property: 'card_options.page_zoom_width',
+        autoDebounce: false,
         events: [
             ['input', ui_zoom_update_correlates]
         ]
@@ -95,6 +100,7 @@ UI_FIELDS_CONFIGURATION_PREPARE.set('page', () => [
     {
         id: 'page-zoom-height',
         property: 'card_options.page_zoom_height',
+        autoDebounce: false,
         events: [
             ['input', ui_zoom_update_correlates]
         ]
@@ -186,6 +192,7 @@ UI_FIELDS_CONFIGURATION_PREPARE.set('page', () => [
     {
         id: 'card-zoom-width',
         property: 'card_options.card_zoom_width',
+        autoDebounce: false,
         events: [
             ['input', ui_zoom_update_correlates]
         ]
@@ -193,6 +200,7 @@ UI_FIELDS_CONFIGURATION_PREPARE.set('page', () => [
     {
         id: 'card-zoom-height',
         property: 'card_options.card_zoom_height',
+        autoDebounce: false,
         events: [
             ['input', ui_zoom_update_correlates]
         ]

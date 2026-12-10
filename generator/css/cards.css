@@ -2,6 +2,46 @@
     position: relative;
 }
 
+.gutter-fold-page {
+    position: relative;
+}
+
+.gutter-fold-page .page-zoom > .card {
+    align-self: center;
+    justify-self: center;
+}
+
+.fold-rotate-half { transform: rotate(180deg); }
+.fold-rotate-left { transform: rotate(-90deg); }
+.fold-rotate-right { transform: rotate(90deg); }
+
+.gutter-fold-page::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    pointer-events: none;
+}
+
+.gutter-fold-page.portrait::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 0.2mm solid white;
+    border-right: 0.2mm dashed black;
+}
+
+.gutter-fold-page.landscape::after {
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 0.2mm solid white;
+    border-bottom: 0.2mm dashed black;
+}
+
 .hide {
     display: none;
 }
@@ -472,8 +512,27 @@
 
 .crop-mark {
     position: absolute;
-    border: 1px solid black;
     box-sizing: border-box;
+}
+
+.crop-mark-top-left-v,
+.crop-mark-top-right-v,
+.crop-mark-bottom-left-v,
+.crop-mark-bottom-right-v {
+    border-left: var(--crop-mark-stroke) solid black;
+}
+
+.crop-mark-top-left-h,
+.crop-mark-top-right-h,
+.crop-mark-bottom-left-h,
+.crop-mark-bottom-right-h {
+    border-top: var(--crop-mark-stroke) solid black;
+}
+
+.fold-inner-guide {
+    --crop-mark-distance: min(1mm, calc(var(--fold-guide-space) / 4));
+    --crop-mark-length: min(5mm, calc(var(--fold-guide-space) - 2 * var(--crop-mark-distance)));
+    --crop-mark-total: calc(var(--crop-mark-distance) + var(--crop-mark-length));
 }
 
 .crop-mark-top-left-v {

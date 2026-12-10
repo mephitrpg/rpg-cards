@@ -37,7 +37,8 @@ function default_card_options() {
     back_bleed_height: "2mm",
     card_type: "",
     crop_marks: true,
-    card_spacing: "0mm"
+    card_spacing_horizontal: "0mm",
+    card_spacing_vertical: "0mm"
   };
 }
 
@@ -1110,6 +1111,7 @@ function card_generate_crop_marks(card_data, options, params = {}) {
   const bleedHeight = css_length(options.back_bleed_height);
   const bleed_width_half = `calc(${bleedWidth} / 2)`;
   const bleed_height_half = `calc(${bleedHeight} / 2)`;
+  const bleed_bottom = options.fold_inner_bleed || bleed_height_half;
   
   if (!options.crop_marks || isPreview) return '';
 
@@ -1119,9 +1121,9 @@ function card_generate_crop_marks(card_data, options, params = {}) {
       <div class="crop-mark crop-mark-bottom-left-v hide" style="left:${bleed_width_half};"></div>
       <div class="crop-mark crop-mark-bottom-right-v hide" style="right:${bleed_width_half};"></div>
       <div class="crop-mark crop-mark-top-left-h hide" style="top:${bleed_height_half};"></div>
-      <div class="crop-mark crop-mark-bottom-left-h hide" style="bottom:${bleed_height_half};"></div>
+      <div class="crop-mark crop-mark-bottom-left-h hide" style="bottom:${bleed_bottom};"></div>
       <div class="crop-mark crop-mark-top-right-h hide" style="top:${bleed_height_half};"></div>
-      <div class="crop-mark crop-mark-bottom-right-h hide" style="bottom:${bleed_height_half};"></div>
+      <div class="crop-mark crop-mark-bottom-right-h hide" style="bottom:${bleed_bottom};"></div>
   `;
 }
 
@@ -1182,16 +1184,21 @@ function css_length(value) {
     : length;
 }
 
-function add_bleed_to_style(style, bleedWidth, bleedHeight) {
+function fold_bleed_height(options) {
+  const height = css_length(options.back_bleed_height);
+  return options.fold_inner_bleed ? `calc(${height} / 2 + ${options.fold_inner_bleed})` : height;
+}
+
+function add_bleed_to_style(style, bleedWidth, bleedHeight, innerBleed = null) {
   // The outer .card includes the bleed. Keep .card-content at the configured
   // trim size so its border (and the crop marks) define the cut line.
   return add_to_style(style || 'style=""', {
     position: 'absolute',
     top: `calc(${bleedHeight}/2)`,
     right: `calc(${bleedWidth}/2)`,
-    bottom: `calc(${bleedHeight}/2)`,
+    bottom: innerBleed || `calc(${bleedHeight}/2)`,
     left: `calc(${bleedWidth}/2)`,
-    height: `calc(100% - ${bleedHeight})`
+    height: `calc(100% - ${innerBleed ? `(${bleedHeight} / 2 + ${innerBleed})` : bleedHeight})`
   });
 }
 
@@ -1207,14 +1214,14 @@ function card_generate_front(data, options, { isPreview }) {
   var back_bleed_height = css_length(options.back_bleed_height);
 
   var card_width = "calc(" + width + " + " + back_bleed_width + ")";
-  var card_height = "calc(" + height + " + " + back_bleed_height + ")";
+  var card_height = "calc(" + height + " + " + fold_bleed_height(options) + ")";
 
   var card_style = isPreview
     ? add_size_to_style(style_color, width, height)
     : add_size_to_style(style_color, card_width, card_height);
   var card_content_style = isPreview
     ? ''
-    : add_bleed_to_style('', back_bleed_width, back_bleed_height);
+    : add_bleed_to_style('', back_bleed_width, back_bleed_height, options.fold_inner_bleed);
 
   const cardClasses = ['card'];
   if (options.rounded_corners) cardClasses.push('rounded-corners');
@@ -1300,7 +1307,7 @@ function card_generate_back(data, options, { isPreview }) {
   var back_bleed_height = css_length(options.back_bleed_height);
 
   var card_width = "calc(" + width + " + " + back_bleed_width + ")";
-  var card_height = "calc(" + height + " + " + back_bleed_height + ")";
+  var card_height = "calc(" + height + " + " + fold_bleed_height(options) + ")";
 
   var card_style = isPreview
     ? add_size_to_style(style_color, width, height)
@@ -1332,7 +1339,7 @@ function card_generate_back(data, options, { isPreview }) {
 
   var card_content_style = isPreview
     ? ''
-    : add_bleed_to_style('', back_bleed_width, back_bleed_height);
+    : add_bleed_to_style('', back_bleed_width, back_bleed_height, options.fold_inner_bleed);
 
   return card_generate_back_html({
     renderInner: !url,
@@ -1355,7 +1362,7 @@ function card_generate_image_back(data, options, { isPreview }) {
   const bleedWidth = css_length(options.back_bleed_width);
   const bleedHeight = css_length(options.back_bleed_height);
   const cardWidth = isPreview ? width : `calc(${width} + ${bleedWidth})`;
-  const cardHeight = isPreview ? height : `calc(${height} + ${bleedHeight})`;
+  const cardHeight = isPreview ? height : `calc(${height} + ${fold_bleed_height(options)})`;
   const classes = ["card", "card-image-back"];
   if (options.rounded_corners) classes.push("rounded-corners");
 
@@ -1383,7 +1390,7 @@ function card_generate_empty_face(options, { isPreview = false, isBack = false }
   const bleedWidth = css_length(options.back_bleed_width);
   const bleedHeight = css_length(options.back_bleed_height);
   const cardWidth = isPreview ? width : `calc(${width} + ${bleedWidth})`;
-  const cardHeight = isPreview ? height : `calc(${height} + ${bleedHeight})`;
+  const cardHeight = isPreview ? height : `calc(${height} + ${fold_bleed_height(options)})`;
   const classes = ["card", "empty", isBack ? "back" : "front"];
   if (options.rounded_corners) classes.push("rounded-corners");
   const style = add_size_to_style(card_generate_color_back_style("white"), cardWidth, cardHeight);
@@ -1398,7 +1405,7 @@ function card_generate_empty(count, options, is_back) {
     var back_bleed_width = css_length(options.back_bleed_width);
     var back_bleed_height = css_length(options.back_bleed_height);
     card_width = "calc(" + card_width + " + " + back_bleed_width + ")";
-    card_height = "calc(" + card_height + " + " + back_bleed_height + ")";
+    card_height = "calc(" + card_height + " + " + fold_bleed_height(options) + ")";
 
   var card_style = add_size_to_style(style_color, card_width, card_height);
   var result = "";
@@ -1483,6 +1490,55 @@ function card_pages_interleave_cards_alt(front_cards, back_cards, options) {
   return result;
 }
 
+function card_pages_gutter_fold(front_cards, back_cards, inner_front_cards, inner_back_cards, options) {
+  const rows = Number(options.page_rows);
+  const cols = Number(options.page_columns);
+  const verticalFold = getOrientation(options.page_width, options.page_height) === 'portrait';
+  const pairsPerPage = rows * cols / 2;
+  const pages = [];
+  const addClass = (card, name) => card.replace('<div class="', `<div class="${name} `);
+  for (let start = 0; start < front_cards.length; start += pairsPerPage) {
+    const page = card_generate_empty(rows * cols, { ...options, fold_inner_bleed: null }, false);
+    for (let i = 0; i < page.length; i++) {
+      const position = verticalFold ? i % cols : Math.floor(i / cols);
+      const axisSize = verticalFold ? cols : rows;
+      const firstHalf = position < axisSize / 2;
+      if (position === axisSize / 2 - 1 || position === axisSize / 2) {
+        page[i] = card_generate_empty(1, { ...options, fold_inner_bleed: options.fold_inner_bleed }, false)[0];
+      }
+      page[i] = addClass(page[i], 'fold-padding');
+      page[i] = addClass(page[i], verticalFold
+        ? (firstHalf ? 'fold-rotate-left' : 'fold-rotate-right')
+        : (firstHalf ? 'fold-rotate-none' : 'fold-rotate-half'));
+    }
+    for (let n = 0; n < pairsPerPage && start + n < front_cards.length; n++) {
+      let frontIndex, backIndex;
+      if (verticalFold) {
+        const row = Math.floor(n / (cols / 2));
+        const col = n % (cols / 2);
+        frontIndex = row * cols + col;
+        backIndex = row * cols + cols - 1 - col;
+      } else {
+        const row = Math.floor(n / cols);
+        const col = n % cols;
+        frontIndex = row * cols + col;
+        backIndex = (rows - 1 - row) * cols + col;
+      }
+      const inner = verticalFold ? frontIndex % cols === cols / 2 - 1 : Math.floor(frontIndex / cols) === rows / 2 - 1;
+      page[frontIndex] = addClass((inner ? inner_front_cards : front_cards)[start + n], verticalFold ? 'fold-rotate-left' : 'fold-rotate-none');
+      page[backIndex] = addClass((inner ? inner_back_cards : back_cards)[start + n], verticalFold ? 'fold-rotate-right' : 'fold-rotate-half');
+    }
+    pages.push(page.map((card, index) => {
+      const row = Math.floor(index / cols);
+      const col = index % cols;
+      const gridRow = row + 1 + (!verticalFold && row >= rows / 2 ? 1 : 0);
+      const gridColumn = col + 1 + (verticalFold && col >= cols / 2 ? 1 : 0);
+      return card.replace('style="', `style="grid-row:${gridRow};grid-column:${gridColumn};`);
+    }));
+  }
+  return pages;
+}
+
 function card_pages_wrap(pages, options) {
   // force portrait layout then rotate if landscape
   var orientation = getOrientation(options.page_width, options.page_height);
@@ -1506,22 +1562,41 @@ function card_pages_wrap(pages, options) {
 
     var zw = options.page_zoom_width / 100;
     var zh = options.page_zoom_height / 100;
-    var cardSpacing = css_length(options.card_spacing || "0mm");
+    var horizontalSpacing = css_length(options.card_spacing_horizontal ?? options.card_spacing ?? "0mm");
+    var verticalSpacing = css_length(options.card_spacing_vertical ?? options.card_spacing ?? "0mm");
     var zoomStyle = 'style="';
     zoomStyle += `transform: scale(${zw}, ${zh});`;
-    zoomStyle += `gap: ${cardSpacing};`;
+    const fold = options.card_arrangement === "gutter_fold";
+    const verticalFold = fold && orientation === "portrait";
+    const foldSpacing = verticalFold ? horizontalSpacing : verticalSpacing;
+    if (fold) zoomStyle += `--fold-guide-space: max(0mm, ${foldSpacing} - ${options.fold_inner_bleed});`;
+    const columnGap = verticalFold ? "0mm" : horizontalSpacing;
+    const rowGap = fold && !verticalFold ? "0mm" : verticalSpacing;
+    zoomStyle += `row-gap: ${rowGap}; column-gap: ${columnGap};`;
+    const cardWidth = `(${options.card_width} + ${css_length(options.back_bleed_width)})`;
+    const cardHeight = `(${options.card_height} + ${css_length(options.back_bleed_height)})`;
+    const cellWidth = verticalFold ? cardHeight : cardWidth;
+    const cellHeight = verticalFold ? cardWidth : cardHeight;
+    const innerHeight = `(${options.card_height} + ${css_length(options.back_bleed_height)} / 2 + ${options.fold_inner_bleed || '0mm'})`;
+    const foldGap = `calc(2 * (${foldSpacing} - ${options.fold_inner_bleed || '0mm'}))`;
+    const trackSizes = (count, regular, inner) => Array.from({ length: count }, (_, n) => `${n === count / 2 ? foldGap + ' ' : ''}calc(${n === count / 2 - 1 || n === count / 2 ? inner : regular})`).join(' ');
+    if (fold) {
+      const columns = verticalFold ? trackSizes(Number(options.page_columns), cardHeight, innerHeight) : `repeat(${options.page_columns}, calc(${cellWidth}))`;
+      const rows = verticalFold ? `repeat(${options.page_rows}, calc(${cellHeight}))` : trackSizes(Number(options.page_rows), cardHeight, innerHeight);
+      zoomStyle += `display: grid; grid-template-columns: ${columns}; grid-template-rows: ${rows};`;
+    }
     if (options.card_arrangement === "doublesided" && i % 2 === 1) {
       zoomStyle += "flex-direction:" + "row-reverse" + ";";
     }
     zoomStyle += '"';
     zoomStyle = add_size_to_style(
       zoomStyle,
-      `calc((${options.card_width} + ${css_length(options.back_bleed_width)}) * ${options.page_columns} + ${cardSpacing} * ${options.page_columns - 1})`,
-      `calc((${options.card_height} + ${css_length(options.back_bleed_height)}) * ${options.page_rows} + ${cardSpacing} * ${options.page_rows - 1})`
+      `calc(${cellWidth} * ${options.page_columns} + ${columnGap} * ${options.page_columns - 1}${verticalFold ? ` - ${css_length(options.back_bleed_height)} + 2 * ${horizontalSpacing}` : ''})`,
+      `calc(${cellHeight} * ${options.page_rows} + ${rowGap} * ${options.page_rows - 1}${fold && !verticalFold ? ` - ${css_length(options.back_bleed_height)} + 2 * ${verticalSpacing}` : ''})`
     );
 
     result +=
-      '<page class="page page-preview ' + orientation + '" ' + style + ">\n";
+      '<page class="page page-preview ' + orientation + (options.card_arrangement === "gutter_fold" ? ' gutter-fold-page' : '') + '" ' + style + ">\n";
     result += '<div class="page-zoom page-zoom-preview" ' + zoomStyle + ">\n";
     result += pages[i].join("\n");
     result += "</div>\n";
@@ -1543,19 +1618,34 @@ function card_pages_generate_style(options) {
 
 function card_pages_generate_html(card_data, options) {
   const defaultOptions = default_card_options();
-  options = options || defaultOptions;
+  options = { ...(options || defaultOptions) };
+  if (options.card_arrangement === "gutter_fold") {
+    const axis = getOrientation(options.page_width, options.page_height) === 'portrait' ? 'page_columns' : 'page_rows';
+    const count = Math.max(2, Math.floor(Number(options[axis]) || 2));
+    options[axis] = count - count % 2;
+    const foldSpacing = axis === 'page_columns' ? options.card_spacing_horizontal : options.card_spacing_vertical;
+    options.fold_inner_bleed = `min(calc(${css_length(options.back_bleed_height)} / 2), ${css_length(foldSpacing ?? options.card_spacing ?? '0mm')})`;
+  }
   var rows = options.page_rows || defaultOptions.page_rows;
   var cols = options.page_columns || defaultOptions.page_columns;
 
   // Generate the HTML for each card
   var front_cards = [];
   var back_cards = [];
+  var inner_front_cards = [];
+  var inner_back_cards = [];
   card_data.forEach(function (data, i) {
     var count = options.card_count || data.count || 1;
-    var front = card_generate_front(data, options, { isPreview: false });
-    var back = card_generate_back(data, options, { isPreview: false });
+    const cardOptions = options.card_arrangement === "gutter_fold" ? { ...options, fold_inner_bleed: null } : options;
+    var front = card_generate_front(data, cardOptions, { isPreview: false });
+    var back = card_generate_back(data, cardOptions, { isPreview: false });
     front_cards = front_cards.concat(card_repeat(front, count));
     back_cards = back_cards.concat(card_repeat(back, count));
+    if (options.card_arrangement === "gutter_fold") {
+      const innerOptions = { ...options };
+      inner_front_cards = inner_front_cards.concat(card_repeat(card_generate_front(data, innerOptions, { isPreview: false }), count));
+      inner_back_cards = inner_back_cards.concat(card_repeat(card_generate_back(data, innerOptions, { isPreview: false }), count));
+    }
   });
 
   var pages = [];
@@ -1583,11 +1673,14 @@ function card_pages_generate_html(card_data, options) {
     );
     cards = card_pages_add_padding(cards, options, false);
     pages = card_pages_split(cards, rows, cols);
+  } else if (options.card_arrangement === "gutter_fold") {
+    pages = card_pages_gutter_fold(front_cards, back_cards, inner_front_cards, inner_back_cards, options);
   }
 
   return {
     style: card_pages_generate_style(options),
     html: card_pages_wrap(pages, options),
-    pages
+    pages,
+    options
   };
 }

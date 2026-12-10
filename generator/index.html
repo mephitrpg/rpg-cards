@@ -57,12 +57,12 @@
     <!-- JS Core -->
     <script type="text/javascript" src="js/index-and-output.js"></script>
     <script type="text/javascript" src="js/common.js"></script>
-    <script type="text/javascript" src="js/cards.js"></script>
+    <script type="text/javascript" src="js/cards.js?v=gutter-fold-8"></script>
     <script type="text/javascript" src="js/colors.js"></script>
     <script type="text/javascript" src="js/icons.js"></script>
     <script type="text/javascript" src="js/icons_preload.js"></script>
     <script type="text/javascript" src="js/doc_parser.js"></script>
-    <script type="text/javascript" defer src="js/ui.js"></script>
+    <script type="text/javascript" defer src="js/ui.js?v=gutter-fold-8"></script>
     <!-- Fonts -->
     <link href='https://fonts.googleapis.com/css?family=Noto+Sans:400,700,400italic,700italic' rel='stylesheet'
         type='text/css'>
@@ -70,7 +70,7 @@
     <link href="fonts/game-icons.css" rel="stylesheet" />
     <!-- CSS -->
     <link href="css/ui.css" rel="stylesheet" />
-    <link href="css/cards.css" rel="stylesheet" />
+    <link href="css/cards.css?v=gutter-fold-8" rel="stylesheet" />
     <link href="css/card-size.css" rel="stylesheet" />
     <link href="css/icons.css" rel="stylesheet" />
     <link href="css/custom-icons.css" rel="stylesheet" />
@@ -383,6 +383,7 @@
                                                 <option value="front_only">Front side only</option>
                                                 <option value="side_by_side">Side by side</option>
                                                 <option value="side_by_side_alt">Side by side, alternating</option>
+                                                <option value="gutter_fold">Gutter fold</option>
                                             </select>
                                         </div>
                                     </div>
@@ -395,6 +396,17 @@
                                                     id="grid-rotate">&times;</button></div>
                                             <input type="number" id="page-rows" class="form-control"
                                                 data-option="page_rows" value="3" min="1">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="col-sm-4 control-label"><label for="card-spacing-horizontal">Card spacing</label></div>
+                                        <div class="col-sm-8" style="display: flex;">
+                                            <input type="text" id="card-spacing-horizontal" class="form-control"
+                                                data-option="card_spacing_horizontal" placeholder="0mm" aria-label="Horizontal card spacing">
+                                            <div class="text-center"><button type="button" class="btn btn-secondary"
+                                                    id="card-spacing-rotate" aria-label="Swap horizontal and vertical card spacing">&times;</button></div>
+                                            <input type="text" id="card-spacing-vertical" class="form-control"
+                                                data-option="card_spacing_vertical" placeholder="0mm" aria-label="Vertical card spacing">
                                         </div>
                                     </div>
                                     <div class="form-group">
@@ -504,13 +516,6 @@
                                                         <input type="checkbox" id="crop-marks"> Crop marks
                                                     </label>
                                                 </div>
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="col-sm-4 control-label"><label for="card-spacing">Card spacing</label></div>
-                                            <div class="col-sm-8">
-                                                <input type="text" id="card-spacing" class="form-control"
-                                                    data-option="card_spacing" placeholder="0mm">
                                             </div>
                                         </div>
                                     </fieldset>
