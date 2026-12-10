@@ -33,6 +33,6 @@
   },
   "homepage": "https://github.com/mephitrpg/rpg-cards#readme",
   "dependencies": {
-    "rimraf": "^6.0.1"
+    "rimraf": "^6.1.4"
   }
 }
