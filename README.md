@@ -43,6 +43,8 @@ To build this project:
 
 The build downloads the gameicons-font generator at a fixed revision, installs its dependencies, and builds the font from the current Game Icons archive with CLIP disabled. This requires network access and can take several minutes. Run `npm run build:fonts` to rebuild only the font.
 
+The generator uses the lockfile in `resources/tools/gameicons-font.package-lock.json` and a `glob` override to avoid vulnerable upstream dependencies. Update the generator revision, override, and lockfile together when upgrading it.
+
 To lanunch the generator locally on your browser:
 
 - Run `npm start` to run the local HTTP server, then open one of the indicated URLs (e.g. http://localhost:8080) in your browser. Please use localhost instead of other aliases, since it is treated as a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts). This enables access to more advanced JavaScript features.

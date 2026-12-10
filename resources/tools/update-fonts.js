@@ -6,9 +6,10 @@ const { pipeline } = require('stream/promises');
 const yauzl = require('yauzl');
 const downloadFile = require('./download-file');
 
-// Pin the build scripts and lockfile together; the icon archive itself stays current.
+// Pin the build scripts to match our patched lockfile; the icon archive stays current.
 const revision = '48c543d00cf9ea2a77cc85055986eb07a748a33f';
 const sourceUrl = `https://github.com/seiyria/gameicons-font/archive/${revision}.zip`;
+const fontLockfile = path.join(__dirname, 'gameicons-font.package-lock.json');
 const fontFiles = ['game-icons.css', 'game-icons.eot', 'game-icons.ttf', 'game-icons.woff', 'game-icons.woff2'];
 
 function extractArchive(archive, dest) {
@@ -63,6 +64,13 @@ async function main() {
         await fs.ensureDir(source);
         await downloadFile(sourceUrl, archive);
         await extractArchive(archive, source);
+        // The upstream lockfile pins vulnerable glob/minimatch versions.
+        // Keep the override and its resolved versions in sync with fontLockfile.
+        const manifestPath = path.join(source, 'package.json');
+        const manifest = await fs.readJson(manifestPath);
+        manifest.overrides = { ...manifest.overrides, glob: '14.0.9' };
+        await fs.writeJson(manifestPath, manifest, { spaces: 2 });
+        await fs.copy(fontLockfile, path.join(source, 'package-lock.json'));
         console.log('Fonts: installing generator dependencies');
         await runNpm(['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], source);
         console.log('Fonts: building font');
