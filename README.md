@@ -35,11 +35,13 @@ To setup or update this project:
 2. Make sure you have [Node.js](https://nodejs.org/) installed. The Node installation usually bundles the `npm` command-line interface. We strongly recommend using a Node version manager like [nvm](https://github.com/nvm-sh/nvm) to install Node.js and npm.
 3. Open the Terminal (or Command Prompt for Windows)
 4. Go to the repository folder
-4. Run `npm install`
+4. Run `npm install` (Node.js 22.18 or later is required; the deployment workflow uses Node.js 24)
 
 To build this project:
 
 - Run `npm run build`
+
+The build downloads the gameicons-font generator at a fixed revision, installs its dependencies, and builds the font from the current Game Icons archive with CLIP disabled. This requires network access and can take several minutes. Run `npm run build:fonts` to rebuild only the font.
 
 To lanunch the generator locally on your browser:
 

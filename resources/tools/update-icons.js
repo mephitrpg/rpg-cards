@@ -1,10 +1,11 @@
 const fse = require('fs-extra');
-const request = require('request');
+const downloadFile = require('./download-file');
 const path = require('path');
+const os = require('os');
 const yauzl = require("yauzl");
 
 const downloadUrl = "https://game-icons.net/archives/svg/zip/ffffff/transparent/game-icons.net.svg.zip";
-const tempDir = "./temp";
+const tempDir = fse.mkdtempSync(path.join(os.tmpdir(), 'rpg-cards-icons-'));
 const tempFilePath = tempDir + "/temp" + Date.now() + ".zip";
 const iconDir = "./generator/icons";
 const customIconDir = "./resources/custom-icons";
@@ -15,16 +16,6 @@ const jsPath = "./generator/js/icons.js";
 // ----------------------------------------------------------------------------
 // Download
 // ----------------------------------------------------------------------------
-function downloadFile(url, dest) {
-    console.log("  Downloading...");
-    return new Promise((resolve, reject) => {
-        request(url)
-            .pipe(fse.createWriteStream(dest))
-            .on("close", resolve)
-            .on("error", reject);
-    });
-}
-
 // ----------------------------------------------------------------------------
 // Unzip
 // ----------------------------------------------------------------------------
@@ -194,11 +185,11 @@ fse.emptyDir(tempDir)
     .then(() => copyAll(customIconDir, iconDir))
     .then(() => generateCSS(iconDir, cssPath))
     .then(() => generateJS(iconDir, jsPath))
-    .then(() => cleanDirectory(tempDir).catch(err => {
-        console.warn("Icons: could not clean temporary directory", err);
-    }))
     .then(() => console.log("Icons: done"))
     .catch(err => {
         console.error("Icons: error", err);
         process.exitCode = 1;
-    });
+    })
+    .finally(() => fse.remove(tempDir).catch(err => {
+        console.warn("Icons: could not clean temporary directory", err);
+    }));
