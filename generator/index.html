@@ -1263,6 +1263,24 @@ if (card_has_tag(card, "creature")) {
         </div>
     </div>
     <div id="toast-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;"></div>
+    <div class="modal fade" id="dropbox-expired-modal" tabindex="-1" role="dialog" aria-labelledby="dropbox-expired-title">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="dropbox-expired-title">Dropbox connection unavailable</h4>
+                </div>
+                <div class="modal-body">
+                    <p>Your Dropbox access has expired or is no longer valid. Reconnect Dropbox to continue using your files.</p>
+                    <p>Reconnecting will leave this page. Save any unsaved changes to your computer first.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Later</button>
+                    <button type="button" class="btn btn-primary" id="button-dropbox-reconnect">Reconnect Dropbox</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade" id="dropbox-browser-modal" tabindex="-1" role="dialog" aria-labelledby="dropbox-browser-title">
         <div class="modal-dialog" role="document">
             <div class="modal-content">

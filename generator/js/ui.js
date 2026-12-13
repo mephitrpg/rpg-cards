@@ -1120,6 +1120,8 @@ function dropbox_redirect_uri() {
     return url.toString();
 }
 const DROPBOX_TOKEN_KEY = 'rpg_cards_dropbox_token';
+let dropbox_refresh_promise = null;
+let dropbox_expired_modal_pending = false;
 
 function dropbox_token() { try { return JSON.parse(localStorage.getItem(DROPBOX_TOKEN_KEY)); } catch (_) { return null; } }
 function dropbox_is_connected() {
@@ -1172,11 +1174,80 @@ async function dropbox_finish_auth() {
     if (!response.ok) throw new Error('Dropbox token exchange failed. Check the App key and redirect URI.');
     localStorage.setItem(DROPBOX_TOKEN_KEY, JSON.stringify(await response.json())); history.replaceState({}, document.title, window.location.pathname); dropbox_controls();
 }
+async function dropbox_refresh_token(expiredToken) {
+    const currentToken = dropbox_token();
+    if (!dropbox_is_connected()) throw new Error('Dropbox is not connected.');
+    if (currentToken.access_token !== expiredToken.access_token) return currentToken;
+    if (!currentToken.refresh_token) {
+        const error = new Error('Dropbox authorization has expired.');
+        error.dropboxTokenExpired = true;
+        throw error;
+    }
+    if (!dropbox_refresh_promise) {
+        const appKey = app_settings.dropbox_app_key;
+        dropbox_refresh_promise = (async () => {
+            const response = await fetch('https://api.dropboxapi.com/oauth2/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: currentToken.refresh_token, client_id: appKey })
+            });
+            const latestToken = dropbox_token();
+            if (!dropbox_is_connected() || app_settings.dropbox_app_key !== appKey || latestToken.refresh_token !== currentToken.refresh_token) {
+                throw new Error('Dropbox connection changed during token refresh.');
+            }
+            if (latestToken.access_token !== currentToken.access_token) return latestToken;
+            if (!response.ok) {
+                const message = await response.text();
+                const error = new Error(`Dropbox token refresh failed: ${message.slice(0, 300)}`);
+                error.dropboxTokenExpired = response.status === 400 && /invalid_grant/.test(message);
+                throw error;
+            }
+            const refreshed = await response.json();
+            if (!refreshed.access_token) throw new Error('Dropbox token refresh returned no access token.');
+            const storedToken = dropbox_token();
+            if (!dropbox_is_connected() || app_settings.dropbox_app_key !== appKey || storedToken.refresh_token !== currentToken.refresh_token) {
+                throw new Error('Dropbox connection changed during token refresh.');
+            }
+            if (storedToken.access_token !== currentToken.access_token) return storedToken;
+            const token = { ...storedToken, ...refreshed, refresh_token: refreshed.refresh_token || storedToken.refresh_token };
+            localStorage.setItem(DROPBOX_TOKEN_KEY, JSON.stringify(token));
+            return token;
+        })().finally(() => { dropbox_refresh_promise = null; });
+    }
+    return dropbox_refresh_promise;
+}
 async function dropbox_api(endpoint, args, upload = false) {
-    const token = dropbox_token(); if (!dropbox_is_connected()) throw new Error('Dropbox is not connected.');
+    let token = dropbox_token(); if (!dropbox_is_connected()) throw new Error('Dropbox is not connected.');
     const apiArguments = args.meta || args;
-    const response = await fetch(`https://${upload ? 'content' : 'api'}.dropboxapi.com/2/${endpoint}`, { method: 'POST', headers: { Authorization: `Bearer ${token.access_token}`, ...(upload ? { 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify(apiArguments) } : { 'Content-Type': 'application/json' }) }, body: upload ? args.contents : JSON.stringify(args) });
-    if (!response.ok) throw new Error((await response.text()).slice(0, 300)); return response;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const response = await fetch(`https://${upload ? 'content' : 'api'}.dropboxapi.com/2/${endpoint}`, { method: 'POST', headers: { Authorization: `Bearer ${token.access_token}`, ...(upload ? { 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify(apiArguments) } : { 'Content-Type': 'application/json' }) }, body: upload ? args.contents : JSON.stringify(args) });
+        if (response.ok) return response;
+        const message = await response.text();
+        const error = new Error(message.slice(0, 300));
+        error.dropboxTokenExpired = response.status === 401 && /(?:expired|invalid)_access_token/.test(message);
+        if (error.dropboxTokenExpired && attempt === 0) {
+            token = await dropbox_refresh_token(token);
+            continue;
+        }
+        throw error;
+    }
+}
+function dropbox_handle_expired_token(error) {
+    if (!error.dropboxTokenExpired) return false;
+    if (dropbox_expired_modal_pending) return true;
+    dropbox_expired_modal_pending = true;
+    $('#dropbox-expired-modal').one('hidden.bs.modal', () => { dropbox_expired_modal_pending = false; });
+    localStorage.removeItem(DROPBOX_TOKEN_KEY);
+    dropbox_controls();
+    dropbox_status('Dropbox connection expired or is no longer valid. Reconnect to continue.', 'danger');
+    const browser = $('#dropbox-browser-modal');
+    if (browser.is(':visible')) {
+        browser.one('hidden.bs.modal', () => $('#dropbox-expired-modal').modal('show'));
+        if (browser.hasClass('in')) browser.modal('hide');
+    } else {
+        $('#dropbox-expired-modal').modal('show');
+    }
+    return true;
 }
 async function dropbox_save(copy = false, options = {}) {
     if (app_settings.dropbox_open_save_dialog && !options.skipDialog) {
@@ -1201,6 +1272,7 @@ async function dropbox_save(copy = false, options = {}) {
         dropbox_status(message, 'success');
         showToast(message, 'success');
     } catch (e) {
+        if (dropbox_handle_expired_token(e)) return;
         console.error(e);
         const message = `Dropbox save failed: ${e.message}`;
         dropbox_status(message, 'danger');
@@ -1262,7 +1334,8 @@ async function dropbox_browser_load() {
             list.append(item);
         });
         status.text(list.children().length ? '' : 'This folder contains no JSON decks or folders.');
-    } catch (e) { console.error(e); dropbox_browser_status(`Could not load this Dropbox folder: ${e.message}`, 'danger'); }
+        return true;
+    } catch (e) { if (dropbox_handle_expired_token(e)) return false; console.error(e); dropbox_browser_status(`Could not load this Dropbox folder: ${e.message}`, 'danger'); return false; }
 }
 function dropbox_browser_file_select(entry) {
     if (dropbox_browser_mode === 'save') {
@@ -1285,9 +1358,9 @@ async function dropbox_browser_new_folder() {
     if (!folderName || folderName.includes('/')) { dropbox_browser_status('Enter a folder name without slashes.', 'danger'); return; }
     try {
         await dropbox_api('files/create_folder_v2', { path: dropbox_browser_child_path(folderName), autorename: false });
-        await dropbox_browser_load();
+        if (!await dropbox_browser_load()) return;
         dropbox_browser_status(`Created folder ${folderName}.`, 'success');
-    } catch (e) { console.error(e); dropbox_browser_status(`Could not create folder: ${e.message}`, 'danger'); }
+    } catch (e) { if (dropbox_handle_expired_token(e)) return; console.error(e); dropbox_browser_status(`Could not create folder: ${e.message}`, 'danger'); }
 }
 async function dropbox_browser_rename(entry) {
     const name = prompt('New name:', entry.name);
@@ -1297,17 +1370,17 @@ async function dropbox_browser_rename(entry) {
     if (newName === entry.name) return;
     try {
         await dropbox_api('files/move_v2', { from_path: entry.path_lower, to_path: dropbox_browser_child_path(newName), autorename: false, allow_ownership_transfer: false });
-        await dropbox_browser_load();
+        if (!await dropbox_browser_load()) return;
         dropbox_browser_status(`Renamed ${entry.name} to ${newName}.`, 'success');
-    } catch (e) { console.error(e); dropbox_browser_status(`Could not rename ${entry.name}: ${e.message}`, 'danger'); }
+    } catch (e) { if (dropbox_handle_expired_token(e)) return; console.error(e); dropbox_browser_status(`Could not rename ${entry.name}: ${e.message}`, 'danger'); }
 }
 async function dropbox_browser_delete(entry) {
     if (!confirm(`Delete ${entry.name}?`)) return;
     try {
         await dropbox_api('files/delete_v2', { path: entry.path_lower });
-        await dropbox_browser_load();
+        if (!await dropbox_browser_load()) return;
         dropbox_browser_status(`Deleted ${entry.name}.`, 'success');
-    } catch (e) { console.error(e); dropbox_browser_status(`Could not delete ${entry.name}: ${e.message}`, 'danger'); }
+    } catch (e) { if (dropbox_handle_expired_token(e)) return; console.error(e); dropbox_browser_status(`Could not delete ${entry.name}: ${e.message}`, 'danger'); }
 }
 async function dropbox_browser_download(file) {
     try {
@@ -1329,7 +1402,7 @@ async function dropbox_browser_download(file) {
         const message = `${dropbox_browser_add ? 'Added' : 'Opened'} ${file.name}.`;
         dropbox_status(message, 'success');
         showToast(message, 'success');
-    } catch (e) { console.error(e); dropbox_browser_status(`Could not open ${file.name}: ${e.message}`, 'danger'); }
+    } catch (e) { if (dropbox_handle_expired_token(e)) return; console.error(e); dropbox_browser_status(`Could not open ${file.name}: ${e.message}`, 'danger'); }
 }
 
 function legacy_card_options(data = {}) {
@@ -1546,6 +1619,7 @@ $(document).ready(function () {
     $('#dropbox-app-key').val(app_settings.dropbox_app_key || '');
     $('#dropbox-app-key').on('input', dropbox_controls);
     $('#button-dropbox-connect').click(dropbox_connect);
+    $('#button-dropbox-reconnect').click(dropbox_connect);
     $('#button-dropbox-save').click(() => dropbox_save());
     $('#button-dropbox-save-as-a-copy').click(() => dropbox_save(true));
     $('#button-dropbox-browser-save').click(dropbox_browser_save);
